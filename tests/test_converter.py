@@ -68,10 +68,12 @@ class TestRoundTrip(unittest.TestCase):
                     f"{value} 在 {base} 进制下往返失败：{text}",
                 )
 
-    def test_convert_through_hex(self):
+    def test_convert_text_through_hex(self):
         for value in (0, 1, 15, 16, 156, 255, 4096):
-            hex_text = converter.convert(str(value), 10, 16)
-            self.assertEqual(converter.convert(hex_text, 16, 2), converter.to_base(value, 2))
+            hex_text = converter.convert_text(str(value), 10, 16)
+            self.assertEqual(
+                converter.convert_text(hex_text, 16, 2), converter.to_base(value, 2)
+            )
 
 
 class TestDigitsOf(unittest.TestCase):

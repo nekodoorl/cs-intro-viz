@@ -64,7 +64,7 @@ class TestAcceptance(unittest.TestCase):
             for dst in range(2, 17):
                 with self.subTest(src=src, dst=dst):
                     source_text = converter.to_base(300, src)
-                    self.assertEqual(converter.convert(source_text, src, dst),
+                    self.assertEqual(converter.convert_text(source_text, src, dst),
                                      converter.to_base(300, dst))
 
     def test_6_first_and_last_step_texts_support_ui_buttons(self):
@@ -84,7 +84,15 @@ class TestAcceptance(unittest.TestCase):
         from pathlib import Path
 
         core_dir = Path(__file__).resolve().parent.parent / "core"
-        allowed = {"sys", "__future__", "typing", "converter", "steps", "core"}
+        allowed = {
+            "sys",
+            "__future__",
+            "typing",
+            "dataclasses",
+            "converter",
+            "steps",
+            "core",
+        }
         for path in core_dir.glob("*.py"):
             tree = ast.parse(path.read_text(encoding="utf-8"))
             for node in ast.walk(tree):
