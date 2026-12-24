@@ -90,6 +90,7 @@ cs-intro-viz/
 │   ├── 演示讲稿.md              # 配合 PPT 的讲稿
 │   ├── 演示PPT.pptx             # 演示材料
 │   ├── 组内评分表.xlsx          # 组内评分与评分细则
+│   ├── videos/demo.mp4         # 小组演示视频（4 分 22 秒）
 │   ├── conflict-resolution.md  # 合并冲突处理记录
 │   └── images/                 # 界面草图与冲突截图
 ├── Project_Requirements_and_Design.md
@@ -116,6 +117,14 @@ cs-intro-viz/
 图 3　实际运行：输入不合法时提示原因，「开始演示」自动置灰
 
 更多截图见 [`screenshots/`](screenshots/)：步骤演示中、转换完成、反向转换（按位权展开 / 完成）、输入校验提示。
+
+---
+
+## 演示视频
+
+[▶ 点击观看演示视频（4 分 22 秒）](docs/videos/demo.mp4)
+
+> 四位成员依次介绍自己负责的部分，最后由组长演示程序：156 转二进制的 8 步演示、自动播放、结果验算、反向转换、非法输入提示与一键复制。
 
 ---
 
