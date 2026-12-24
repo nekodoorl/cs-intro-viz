@@ -89,6 +89,7 @@ cs-intro-viz/
 │   ├── 测试报告.md              # 执行结果、缺陷记录与结论
 │   ├── 演示讲稿.md              # 配合 PPT 的讲稿
 │   ├── 演示PPT.pptx             # 演示材料
+│   ├── 组内评分表.xlsx          # 组内评分与评分细则
 │   ├── conflict-resolution.md  # 合并冲突处理记录
 │   └── images/                 # 界面草图与冲突截图
 ├── Project_Requirements_and_Design.md
@@ -126,6 +127,8 @@ cs-intro-viz/
 | 孙依晨 | 2610250929 | 核心算法 `core/converter.py`、`core/steps.py` 与单元测试 | @MrSun-0429 |
 | 姜邵峰 | 2610250368 | 界面 `ui/main_window.py`、`ui/widgets.py` 与运行截图 | @jsf0368 |
 | 余浩源 | 2610250226 | `README.md`、`AI_Prompts_Log.md`、演示 PPT 与验收测试 | @NorioTomokawa6767 |
+
+组内评分与评分细则见 [docs/组内评分表.xlsx](docs/组内评分表.xlsx)。
 
 ---
 
