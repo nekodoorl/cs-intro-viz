@@ -7,7 +7,7 @@
 | 序号 | 主题 | 状态 |
 |---|---|---|
 | 记录 1 | 让 AI 写界面骨架 | 待填写 |
-| 记录 2 | 让 AI 写转换算法 | 待填写 |
+| 记录 2 | 让 AI 写转换算法 | 已完成（孙依晨） |
 | 记录 3 | 贴报错让 AI 定位 | 待填写 |
 | 记录 4 | 用 AI 辅助整理 README 与测试文档 | 已完成（余浩源） |
 | 记录 5 | 用 AI 辅助执行验收测试并回填测试报告 | 已完成（余浩源） |
@@ -41,23 +41,73 @@
 
 ## 记录 2：让 AI 写转换算法
 
-**时间**：2026-11-XX　**记录人**：孙依晨　**工具**：DeepSeek 网页版
+**时间**：2026-11-28 初版；2026-12-11 按界面契约修正　**记录人**：孙依晨　**工具**：DeepSeek（AI 编程助手）
 
 ### 我们的提问
 
-（粘贴原文）
+> 我们的项目是做进制转换，我是成员B，我的内容是核心算法部分
+
+（已知上下文：分工表里成员B 负责核心算法 `core/converter.py`、`core/steps.py` 与单元测试；需求文档 5.4 已经给出 `step` 的数据结构和「除基取余 / 按位权展开」两种算法。）
 
 ### AI 的回复（关键部分）
 
+AI 按需求文档写出了纯函数版的转换算法和步骤生成：
+
 ```python
+def division_steps(value: int, base: int):
+    steps = []
+    remaining = value
+    while remaining:
+        quotient, remainder = divmod(remaining, base)
+        steps.append((remaining, quotient, remainder))
+        remaining = quotient
+    return steps
+
+
+def convert(text, src_base: int, dst_base: int) -> str:
+    value = parse_value(text, src_base)
+    return format_value(value, dst_base)
+```
+
+`core/steps.py` 里每条步骤记录是需求文档 5.4 的字典结构：
+
+```python
+{
+    "index": 1,
+    "dividend": 156,
+    "divisor": 2,
+    "quotient": 78,
+    "remainder": 0,
+    "note": "156 ÷ 2 = 78 余 0，最低位是 0",
+}
 ```
 
 ### 我们自己改了什么
 
-- **问题**：
-  **修改**：
+- **问题**：AI 完全照着需求文档 5.4 的字典结构写，`convert()` 返回的是**字符串**（`'10011100'`）；但界面是按另一套约定写的——调用 `convert(text, src, dst)` 后直接取返回值的 `.steps`、`.digits`、`.verification`，还要用到 `BASE_NAMES`、`SUPPORTED_BASES`、`parse_number`、`format_number`。组长检查发现，界面执行 `conversion.steps` 会直接报错（字符串没有 `steps` 属性），合并过去程序打不开。
+  
+  **修改**：在 `core/converter.py` 末尾补了一层界面契约：`BASE_NAMES`、`SUPPORTED_BASES`，`Step` / `Conversion` 两个 dataclass，新版 `convert()` 返回 `Conversion` 对象（`steps` 是 `Step` 元组，带 `equation`、`remainder_digit` 属性）；原来返回字符串的函数改名 `convert_text()`，并同步改掉所有引用；`core/__init__.py` 补上这些名字的导出。
+
+- **问题**：`parse_number` 如果直接别名成 `parse_value`，输入框里敲 `0xFF` 会被拒；而界面分支里的 `parse_number` 本来就支持 `0b/0o/0x` 前缀。
+  
+  **修改**：把 `parse_number` 写成一个函数，在 `parse_value` 基础上允许前缀、空格和下划线，前缀与所选进制不一致时抛中文 `ConversionError`。
+
+- **问题**：契约层的 `convert()` 用 `from .steps import ...`，直接跑 `python -m doctest core/converter.py` 时报 `ImportError: attempted relative import with no known parent package`。
+  
+  **修改**：改成 `try: from .steps ... except ImportError: from core.steps ...`，包导入和脚本/doctest 两种方式都能用。
+
+- **问题**：我们的分支是从旧 `main` 切的，PR 对比里分工表三人的学号和用户名显示成了 `2026xxxx` / `@member-b`，看上去像覆盖了别人已经合并的成果。
+  
+  **修改**：执行 `git checkout origin/main -- README.md` 恢复，与 `origin/main` 的 README 完全一致。
+
+- **新增测试**：补了 `tests/test_contract.py`（22 条），按 `ui/main_window.py` 的真实取数方式（`convert()` 位置参数 + `step.equation` / `remainder_digit` / `source_text`）验证契约。
 
 ### 结果
+
+- `python -m unittest discover -s tests -t .`：**87 个用例全部通过**（原有 65 个 + 新增 22 条契约测试）；
+- 契约自测：`convert('156', 10, 2)` → `digits='10011100'`、`len(steps)==8`、`source_text='156'`；
+- `BASE_NAMES[2] == '二进制'`；
+- PR #10 合并后，界面在 PR #11 里对接核心层；`tests/test_gui_smoke.py` 覆盖了完整界面流程（156→二进制的 8 步演示、反向位权展开、实时校验、复制与重置）。
 
 ---
 
